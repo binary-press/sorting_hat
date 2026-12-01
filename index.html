@@ -66,7 +66,7 @@ chooseH:'Капелюх вагається',chooseP:'Ти однаково па�
 resSmall:'Капелюх вирішив',resChose:'Твій вибір',resRand:'Капелюх обрав за тебе',already:'Ти вже пройшов(-ла) розподіл',
 changed:'Поки ти обирав(-ла), цей факультет заповнився, тож капелюх визначив інший.',
 ptsYes:'+5 балів твоєму факультету',ptsNo:'Розподіл після дедлайну, тож без балів, але ти в грі',
-next:'Далі — активності марафону: шукай їх в анонсах і щоп\'ятниці у Віщуні.',notMe:'Це не я',
+back:'Назад',backQ:'Повернутися до питань',next:'Далі — активності марафону: шукай їх в анонсах і щоп\'ятниці у Віщуні.',
 netErr:'Не вдалося зв\'язатися з капелюхом. Перевір інтернет і спробуй ще раз.',retry:'Спробувати ще раз',
 noApi:'Платформа ще не підключена до таблиці. Організаторам: встав URL Apps Script у config.js.',
 Q:[
@@ -89,7 +89,7 @@ chooseH:'The Hat hesitates',chooseP:'You fit both houses equally well. Your choi
 resSmall:'The Hat has decided',resChose:'Your choice',resRand:'The Hat chose for you',already:'You\'ve already been sorted',
 changed:'That house filled up while you were choosing, so the Hat picked another one.',
 ptsYes:'+5 points for your house',ptsNo:'Sorted after the deadline, so no points, but you\'re in the game',
-next:'Next up: the marathon activities. Look for them in the announcements and every Friday in the Prophet.',notMe:'This isn\'t me',
+back:'Back',backQ:'Back to the questions',next:'Next up: the marathon activities. Look for them in the announcements and every Friday in the Prophet.',
 netErr:'Couldn\'t reach the Hat. Check your internet and try again.',retry:'Try again',
 noApi:'The platform isn\'t connected to the sheet yet. Organisers: put the Apps Script URL into config.js.',
 Q:[
@@ -105,12 +105,16 @@ Q:[
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const S={lang:'uk',view:API?'intro':'noapi',first:'',last:'',qi:0,scores:{gr:0,sl:0,rv:0,hf:0},order:[],pair:null,res:null,err:'',busy:false,retry:null,changed:false,already:false};
+const S={lang:'uk',view:API?'intro':'noapi',first:'',last:'',qi:0,ans:[],order:[],pair:null,res:null,err:'',busy:false,retry:null,changed:false,already:false};
 try{const v=localStorage.getItem('hat-lang');if(v==='en'||v==='uk')S.lang=v;if(location.hash==='#en')S.lang='en';if(location.hash==='#uk')S.lang='uk';const r=JSON.parse(localStorage.getItem('hat-result')||'null');if(r&&r.house&&API){S.res=r;S.first=r.first||'';S.last=r.last||'';S.view='result';S.already=true}}catch(e){}
 
 async function api(body){
 const opt=body?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}:{method:'GET'};
 const r=await fetch(API,opt);if(!r.ok)throw new Error('http');const j=await r.json();if(!j.ok)throw new Error(j.error||'api');return j}
+function fnv(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function tieOrder(sig){let a=fnv(sig)||1;const r=()=>{a=Math.imul(a^(a>>>15),a|1);a^=a+Math.imul(a^(a>>>7),a|61);return((a^(a>>>14))>>>0)/4294967296};const o=HK.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function scoresOf(ans){const sc={gr:0,sl:0,rv:0,hf:0};ans.forEach(k=>sc[k]+=3);return sc}
+function ranked(ans,al){const sc=scoresOf(ans),to=tieOrder(ans.join(','));return al.slice().sort((a,b)=>sc[b]-sc[a]||to.indexOf(a)-to.indexOf(b))}
 function allowedFrom(c){const m=Math.min(...HK.map(k=>c[k]||0));return HK.filter(k=>(c[k]||0)-m<BALANCE)}
 const hn=k=>T[S.lang].houses[k][0];
 
@@ -125,12 +129,12 @@ if(S.view==='noapi')h=`<h2>${t.title}</h2><p>${t.noApi}</p>`;
 else if(S.view==='intro')h=`<h1>${t.introH}</h1><p>${t.introP}</p><p class="note"><b>${late?t.late:t.onTime}</b></p>
 <div class="row"><div class="field"><label for="fn">${t.first}</label><input id="fn" autocomplete="given-name" maxlength="60" value="${esc(S.first)}"></div><div class="field"><label for="ln">${t.last}</label><input id="ln" autocomplete="family-name" maxlength="60" value="${esc(S.last)}"></div></div>
 <div class="btns"><button type="button" class="btn" id="go"${S.busy?' disabled':''}>${t.start}</button><button type="button" class="btn ghost" id="rnd"${S.busy?' disabled':''}>${t.rand}</button></div><p class="note" style="margin-top:10px">${t.randNote}</p>${S.err?`<p class="err">${esc(S.err)}</p>`:''}`;
-else if(S.view==='quiz'){const q=t.Q[S.qi];h=`<div class="prog">${t.Q.map((_,i)=>`<i class="${i<=S.qi?'on':''}"></i>`).join('')}</div><p class="note">${t.q} ${S.qi+1} ${t.of} ${t.Q.length}</p><h2>${q[0]}</h2><div class="ans">${S.order[S.qi].map(i=>`<button type="button" data-a="${i}">${q[1][i][1]}</button>`).join('')}</div>`}
+else if(S.view==='quiz'){const q=t.Q[S.qi];h=`<div class="prog">${t.Q.map((_,i)=>`<i class="${i<=S.qi?'on':''}"></i>`).join('')}</div><p class="note">${S.qi>0?`<button type="button" class="linkbtn" id="back">← ${t.back}</button> · `:''}${t.q} ${S.qi+1} ${t.of} ${t.Q.length}</p><h2>${q[0]}</h2><div class="ans">${S.order[S.qi].map(i=>`<button type="button" data-a="${i}">${q[1][i][1]}</button>`).join('')}</div>`}
 else if(S.view==='think')h=`<h2>${t.think}</h2><p>${t.thinkP}</p>`;
-else if(S.view==='choose')h=`<h2>${t.chooseH}</h2><p>${t.chooseP}</p><div class="choose">${S.pair.map(k=>`<button type="button" class="hcard ${k}" data-h="${k}" style="background:${HC[k]}"><b>${hn(k)}</b><span>${t.houses[k][1]}</span></button>`).join('')}</div>`;
+else if(S.view==='choose')h=`<h2>${t.chooseH}</h2><p>${t.chooseP}</p><div class="choose">${S.pair.map(k=>`<button type="button" class="hcard ${k}" data-h="${k}" style="background:${HC[k]}"><b>${hn(k)}</b><span>${t.houses[k][1]}</span></button>`).join('')}</div><p style="margin-top:14px"><button type="button" class="linkbtn" id="back">← ${t.backQ}</button></p>`;
 else if(S.view==='error')h=`<h2>${t.title}</h2><p class="err">${t.netErr}</p><div class="btns"><button type="button" class="btn" id="retry">${t.retry}</button></div>`;
 else if(S.view==='result'){const r=S.res,k=r.house;const sm=S.already?t.already:r.method==='choice'?t.resChose:r.method==='random'?t.resRand:t.resSmall;
-h=`<div class="banner ${k}" style="background:${HC[k]}"><small>${sm}${S.first?' · '+esc(S.first+' '+S.last):''}</small><b>${hn(k)}</b><span>${t.houses[k][1]}</span></div>${S.changed?`<p class="note">${t.changed}</p>`:''}<p class="pts">${r.onTime?t.ptsYes:t.ptsNo}</p><p style="margin-top:14px">${t.next}</p><button type="button" class="linkbtn" id="notme">${t.notMe}</button>`}
+h=`<div class="banner ${k}" style="background:${HC[k]}"><small>${sm}${S.first?' · '+esc(S.first+' '+S.last):''}</small><b>${hn(k)}</b><span>${t.houses[k][1]}</span></div>${S.changed?`<p class="note">${t.changed}</p>`:''}<p class="pts">${r.onTime?t.ptsYes:t.ptsNo}</p><p style="margin-top:14px">${t.next}</p>`}
 $('panel').innerHTML=h;
 }
 function readName(){const f=$('fn'),l=$('ln');S.first=(f?f.value:'').trim();S.last=(l?l.value:'').trim();return S.first&&S.last}
@@ -142,19 +146,19 @@ if(!readName()){S.err=T[S.lang].nameErr;render();return}
 S.err='';S.busy=true;render();
 await guarded(async()=>{const j=await api({action:'check',first:S.first,last:S.last});S.busy=false;
 if(j.found){showResult(j.result,true);return}
-if(random){S.scores={gr:0,sl:0,rv:0,hf:0};S.view='think';render();await wait(1400);await submit('random');return}
-S.qi=0;S.scores={gr:0,sl:0,rv:0,hf:0};S.order=T.uk.Q.map(()=>shuffle([0,1,2,3]));S.view='quiz';render()});
+if(random){S.ans=[];S.view='think';render();await wait(1400);await submit('random');return}
+S.qi=0;S.ans=[];S.order=T.uk.Q.map(()=>shuffle([0,1,2,3]));S.view='quiz';render()});
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function finishQuiz(){
 S.view='think';render();
 await guarded(async()=>{const [j]=await Promise.all([api(null),wait(1600)]);
-const al=shuffle(allowedFrom(j.counts)).sort((a,b)=>S.scores[b]-S.scores[a]);
-if(al.length>1&&S.scores[al[0]]-S.scores[al[1]]<=3){S.pair=[al[0],al[1]];S.view='choose';render()}
+const al=ranked(S.ans,allowedFrom(j.counts)),sc=scoresOf(S.ans);
+if(al.length>1&&sc[al[0]]===sc[al[1]]){S.pair=[al[0],al[1]];S.view='choose';render()}
 else await submit('quiz')});
 }
 async function submit(method,choice){
-await guarded(async()=>{const j=await api({action:'submit',first:S.first,last:S.last,method,scores:S.scores,choice});S.changed=!!j.changed;showResult(j.result,!!j.existing)});
+await guarded(async()=>{const j=await api({action:'submit',first:S.first,last:S.last,method,answers:S.ans,choice});S.changed=!!j.changed;showResult(j.result,!!j.existing)});
 }
 
 document.addEventListener('click',e=>{
@@ -163,8 +167,8 @@ if(b.dataset.l){if(S.view==='intro')readName();S.lang=b.dataset.l;try{localStora
 if(b.id==='go'){begin(false);return}
 if(b.id==='rnd'){begin(true);return}
 if(b.id==='retry'&&S.retry){const f=S.retry;S.retry=null;S.view='think';render();guarded(f);return}
-if(b.id==='notme'){try{localStorage.removeItem('hat-result')}catch(_){};S.res=null;S.first='';S.last='';S.changed=false;S.view='intro';render();return}
-if(b.dataset.a!==undefined&&S.view==='quiz'){const k=T.uk.Q[S.qi][1][+b.dataset.a][0];S.scores[k]+=3;if(S.qi<T.uk.Q.length-1){S.qi++;render()}else finishQuiz();return}
+if(b.dataset.a!==undefined&&S.view==='quiz'){S.ans[S.qi]=T.uk.Q[S.qi][1][+b.dataset.a][0];S.ans.length=S.qi+1;if(S.qi<T.uk.Q.length-1){S.qi++;render()}else finishQuiz();return}
+if(b.id==='back'){if(S.view==='choose'){S.qi=T.uk.Q.length-1;S.ans.length=S.qi;S.view='quiz';render();return}if(S.view==='quiz'&&S.qi>0){S.qi--;S.ans.length=S.qi;render()}return}
 if(b.dataset.h&&S.view==='choose'){S.view='think';render();submit('choice',b.dataset.h);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.view==='intro'&&(e.target.id==='fn'||e.target.id==='ln'))begin(false)});
