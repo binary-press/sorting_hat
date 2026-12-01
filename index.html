@@ -33,7 +33,7 @@
 </style>
 <script src="config.js"></script>
 </head>
-<body>
+<body class="or">
 <div class="houses"><i style="background:var(--gr)"></i><i style="background:var(--sl)"></i><i style="background:var(--rv)"></i><i style="background:var(--hf)"></i></div>
 <div class="top"><img class="logo" src="logo.svg" alt="Binary Studio" width="348" height="102"><div class="lang" role="group" aria-label="Language">
 <button type="button" class="pill" id="b-uk" data-l="uk">UA</button>
@@ -167,8 +167,8 @@ if(b.dataset.h&&S.view==='choose'){S.view='think';render();submit('choice',b.dat
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&S.view==='intro'&&(e.target.id==='fn'||e.target.id==='ln'))begin(false)});
 {let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
-const pos=[[4,6],[16,30],[27,4],[40,22],[52,8],[63,28],[74,5],[86,20],[95,36],[10,58],[46,52],[90,62]];
-$('candles').innerHTML=pos.map(([x,y])=>{const w=Math.round(18+r()*14);return `<div class="cdl" style="left:${x}%;top:${y}%;width:${w}px;--d:${(3.5+r()*3).toFixed(2)}s;--dl:${(-r()*4).toFixed(2)}s;--f:${(1.2+r()*1.4).toFixed(2)}s;opacity:${(.75+w/130).toFixed(2)}"><i></i><img src="candle.webp" alt=""></div>`}).join('')}
+const pos=[[4,8],[16,5],[34,7],[45,14],[2,44],[94,9],[45,46],[2,78],[45,80],[96,48],[96,82]];
+$('candles').innerHTML=pos.map(([x,y])=>{const w=Math.round(18+r()*14);return `<div class="cdl" style="left:${x}%;${y<50?`top:${y}%`:`bottom:${Math.max(4,100-y-12)}%`};width:${w}px;--d:${(3.5+r()*3).toFixed(2)}s;--dl:${(-r()*4).toFixed(2)}s;--f:${(1.2+r()*1.4).toFixed(2)}s;opacity:${(.75+w/130).toFixed(2)}"><i></i><img src="candle.webp" alt=""></div>`}).join('')}
 render();
 }
 </script>

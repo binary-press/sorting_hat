@@ -2,16 +2,18 @@
 --gr:#ae0001;--sl:#1a6b3a;--rv:#2a3f8f;--hf:#e0b021;--stone:#8d8a86}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
-body{font:16px/1.55 "Montserrat",system-ui,sans-serif;overflow-x:clip}
+body{font:16px/1.55 "Montserrat",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+body.or{background:var(--or)}
+body.st{background:#e9e6e1}
 h1,h2,h3{font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .houses{display:flex;height:10px}.houses i{flex:1}
-.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:10px clamp(16px,2.5vw,36px);background:#fff}
 .pill{font:700 14px "Montserrat",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.stage{background:var(--or);padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.stage{background:var(--or);padding:clamp(24px,4vw,52px) max(5vw,16px);flex:1 0 auto;display:flex;align-items:center}
 .stage.stone{background:#e9e6e1}
-.stin{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:440px}
+.stin{width:100%;max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:440px}
 .art{position:relative;aspect-ratio:1/1;max-height:440px;width:100%}
 .art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .panel{background:#fff;border-radius:18px;padding:clamp(20px,3vw,34px);box-shadow:0 2px 0 #1d161322}
