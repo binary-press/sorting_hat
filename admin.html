@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Кабінет організаторів</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+#garg{transition:transform 1.4s cubic-bezier(.6,.05,.3,1);transform-origin:200px 330px;transform-box:view-box}
+.open #garg{transform:translate(150px,-10px) rotate(14deg)}
+#stairs{opacity:0;transition:opacity 1s .5s}
+.open #stairs{opacity:1}
+.shake #garg{animation:sh .5s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.eye{transition:fill .3s}
+.angry .eye{fill:#d4202b}
+@media(prefers-reduced-motion:reduce){#garg,#stairs{transition:none}.shake #garg{animation:none}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="houses"><i style="background:var(--gr)"></i><i style="background:var(--sl)"></i><i style="background:var(--rv)"></i><i style="background:var(--hf)"></i></div>
+<section class="stage stone" id="gate"><div class="stin">
+<div class="art" id="art"><svg viewBox="0 0 400 400" aria-hidden="true">
+<g id="stairs" stroke="#a39d95" stroke-width="3" fill="none">
+<path d="M120 330 C120 250 280 250 280 180 C280 120 140 120 150 60"/>
+<path d="M140 320 L170 300 M170 290 L205 280 M215 268 L250 255 M258 236 L282 214 M282 196 L275 170 M265 152 L240 136 M222 128 L190 118 M176 106 L158 88"/>
+</g>
+<ellipse cx="200" cy="364" rx="130" ry="12" fill="#1d1613" opacity=".15"/>
+<rect x="104" y="306" width="192" height="54" rx="4" fill="#a8a29a"/>
+<rect x="94" y="296" width="212" height="16" rx="3" fill="#c3bdb5"/>
+<rect x="104" y="312" width="192" height="6" fill="#8f8981"/>
+<g id="garg">
+<path d="M150 150 C110 120 80 80 70 40 C100 70 120 76 140 80 C126 60 124 44 128 30 C146 64 164 90 178 120Z" fill="#8a847c"/>
+<path d="M250 150 C290 120 320 80 330 40 C300 70 280 76 260 80 C274 60 276 44 272 30 C254 64 236 90 222 120Z" fill="#7c766f"/>
+<ellipse cx="200" cy="262" rx="74" ry="40" fill="#9b958d"/>
+<path d="M152 262 C150 210 165 175 200 170 C235 175 250 210 248 262Z" fill="#a8a29a"/>
+<path d="M226 190 C242 210 248 236 248 262 L232 262 C232 236 230 212 222 196Z" fill="#8f8981"/>
+<path d="M164 230 L156 296 L178 296 L182 236Z" fill="#8f8981"/>
+<path d="M236 230 L244 296 L222 296 L218 236Z" fill="#857f78"/>
+<path d="M150 296 h34 v-8 h-34Z M216 296 h34 v-8 h-34Z" fill="#7a746d"/>
+<path d="M170 128 L162 92 L184 116Z M230 128 L238 92 L216 116Z" fill="#8a847c"/>
+<circle cx="200" cy="150" r="40" fill="#aea89f"/>
+<path d="M230 130 C242 146 242 164 232 178 C226 168 224 150 222 138Z" fill="#948e86"/>
+<path d="M176 140 C184 134 192 136 194 142 M206 142 C208 136 216 134 224 140" stroke="#5f5a54" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle class="eye" cx="186" cy="150" r="5" fill="#F7991C"/>
+<circle class="eye" cx="214" cy="150" r="5" fill="#F7991C"/>
+<path d="M182 168 C192 176 208 176 218 168 L214 182 C206 186 194 186 186 182Z" fill="#8a847c"/>
+<path d="M190 172 l3 7 l3 -6 M204 172 l3 6 l3 -7" stroke="#e9e6e1" stroke-width="2" fill="none"/>
+</g>
+</svg></div>
+<div class="panel" id="panel">
+<h1>Кабінет організаторів</h1>
+<p>Гаргуйль охороняє вхід до результатів розподілу. Назви пароль — і він відступить.</p>
+<form id="f" autocomplete="off">
+<div class="row"><div class="field"><label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password" required></div></div>
+<div class="btns"><button class="btn" id="enter" type="submit">Увійти</button></div>
+<p class="err" id="perr" role="alert"></p>
+</form>
+</div>
+</div></section>
+
+<section class="wrapx" id="board" hidden><div class="ain">
+<h2 style="font-size:clamp(26px,3vw,34px)">Результати розподілу</h2>
+<p class="note" id="stamp"></p>
+<div class="sum" id="sum"></div>
+<div class="tools">
+<label for="q" class="note">Пошук</label>
+<input id="q" type="search" placeholder="Ім'я або прізвище">
+<button type="button" class="small" id="refresh">Оновити</button>
+<button type="button" class="small" id="csv">Завантажити CSV</button>
+<a class="small" id="sheet" target="_blank" rel="noopener" hidden>Відкрити Google-таблицю</a>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Час</th><th>Ім'я</th><th>Прізвище</th><th>Факультет</th><th>Спосіб</th><th>Вчасно</th><th style="text-align:right">Квіз Ґ / С / Р / Г</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p class="note" style="margin-top:12px">Змінити факультет чи видалити запис можна прямо в Google-таблиці: платформа рахує розміри факультетів саме з неї.</p>
+</div></section>
+
+<script>
+{
+const API=(window.HAT_CONFIG||{}).API_URL||'';
+const HK=['gr','sl','rv','hf'];
+const HN={gr:'Ґрифіндор',sl:'Слизерин',rv:'Рейвенклов',hf:'Гафелпаф'};
+const HC={gr:'#ae0001',sl:'#1a6b3a',rv:'#2a3f8f',hf:'#e0b021'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pw='',data=null;
+
+async function load(){
+const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'admin',pw})});
+return r.json();
+}
+function fmt(iso){const d=new Date(iso);return isNaN(d)?'':d.toLocaleString('uk-UA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function draw(){
+const rows=data.rows.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+const c=data.counts,ot={gr:0,sl:0,rv:0,hf:0};rows.forEach(r=>{if(r.onTime&&ot[r.house]!==undefined)ot[r.house]++});
+$('sum').innerHTML=HK.map(k=>`<div class="${k}" style="background:${HC[k]}"><span>${HN[k]}</span><b>${c[k]||0}</b><span>${ot[k]} вчасно</span></div>`).join('')+`<div style="background:var(--ink)"><span>Усього</span><b>${rows.length}</b><span>${HK.reduce((s,k)=>s+ot[k],0)} вчасно</span></div>`;
+const q=$('q').value.trim().toLowerCase();
+const list=q?rows.filter(r=>(r.first+' '+r.last).toLowerCase().includes(q)):rows;
+$('rows').innerHTML=list.length?list.map(r=>`<tr><td class="n">${esc(fmt(r.at))}</td><td>${esc(r.first)}</td><td>${esc(r.last)}</td><td><span class="dot" style="background:${HC[r.house]||'#ccc'}"></span>${esc(HN[r.house]||'—')}</td><td>${esc(r.method)}</td><td class="${r.onTime?'yes':'no'}">${r.onTime?'так':'ні'}</td><td class="n">${HK.map(k=>Number((r.scores||{})[k])||0).join(' / ')}</td></tr>`).join(''):`<tr><td colspan="7" class="note" style="padding:18px">${rows.length?'Нікого не знайдено.':'Поки що ніхто не пройшов розподіл.'}</td></tr>`;
+$('stamp').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+if(data.sheetUrl&&/^https:\/\//.test(data.sheetUrl)){$('sheet').href=data.sheetUrl;$('sheet').hidden=false}
+}
+
+$('f').addEventListener('submit',async e=>{
+e.preventDefault();$('perr').textContent='';
+if(!API){$('perr').textContent='Платформа ще не підключена: встав URL Apps Script у config.js.';return}
+pw=$('pw').value;$('enter').disabled=true;
+try{
+const j=await load();
+if(!j.ok){const g=$('gate');g.classList.add('shake','angry');setTimeout(()=>g.classList.remove('shake'),550);setTimeout(()=>g.classList.remove('angry'),1500);$('perr').textContent='Гаргуйль навіть не поворухнувся. Пароль неправильний.';$('enter').disabled=false;return}
+data=j;$('gate').classList.add('open');$('pw').value='';
+setTimeout(()=>{$('board').hidden=false;draw();$('board').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},1300);
+}catch(err){$('perr').textContent='Не вдалося зв\'язатися з таблицею. Спробуй ще раз.';$('enter').disabled=false}
+});
+$('q').addEventListener('input',()=>data&&draw());
+$('refresh').addEventListener('click',async()=>{try{const j=await load();if(j.ok){data=j;draw()}}catch(e){$('stamp').textContent='Не вдалося оновити.'}});
+$('csv').addEventListener('click',()=>{if(!data)return;const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+const lines=[['Час',"Ім'я",'Прізвище','Факультет','Спосіб','Вчасно','Ґ','С','Р','Г'].map(q).join(',')].concat(data.rows.map(r=>[r.at,r.first,r.last,HN[r.house]||'',r.method,r.onTime?'так':'ні'].concat(HK.map(k=>Number((r.scores||{})[k])||0)).map(q).join(',')));
+const url=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+const a=document.createElement('a');a.href=url;a.download='rozpodil.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+}
+</script>
+</body>
+</html>
