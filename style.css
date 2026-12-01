@@ -66,3 +66,5 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:480px){.choose{grid-template-columns:minmax(0,1fr)}}
 .logo{height:32px;width:auto;display:block}
 .lang{display:flex;gap:6px}
+.foot{background:#fff;padding:14px clamp(16px,2.5vw,36px);display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.foot b{color:var(--ink);font-weight:700}
