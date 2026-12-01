@@ -5,7 +5,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 "Montserrat",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
 .houses{display:flex;height:10px}.houses i{flex:1}
-.top{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:12px max(5vw,16px);max-width:1240px;margin:0 auto}
 .pill{font:700 14px "Montserrat",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .pill[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -62,3 +62,5 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .yes{color:var(--sl);font-weight:700}.no{color:var(--mute)}
 @media(max-width:820px){.stin{grid-template-columns:minmax(0,1fr);min-height:0}.art{max-height:240px;aspect-ratio:auto;height:240px}}
 @media(max-width:480px){.choose{grid-template-columns:minmax(0,1fr)}}
+.logo{height:32px;width:auto;display:block}
+.lang{display:flex;gap:6px}
